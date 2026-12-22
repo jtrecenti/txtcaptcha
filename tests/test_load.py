@@ -36,4 +36,4 @@ def test_available_models_lists_legacy():
 
 def test_available_datasets():
     names = available_datasets()
-    assert "tjmg" in names and len(names) == 10
+    assert "tjmg" in names and "tjma" in names and len(names) == 11

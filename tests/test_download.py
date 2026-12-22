@@ -71,10 +71,10 @@ def _ctx(session):
 # --------------------------------------------------------------- registry API
 
 
-def test_available_sources_contains_all_ten():
+def test_available_sources_contains_all():
     assert set(available_sources()) == {
         "cadesp", "esaj", "jucesp", "rfb", "sei",
-        "tjmg", "tjpe", "tjrs", "trf5", "trt",
+        "tjma", "tjmg", "tjpe", "tjrs", "trf5", "trt",
     }
 
 
@@ -208,6 +208,31 @@ def test_fetch_sei_missing_img_raises():
     })
     with pytest.raises(DownloadError):
         _sources.fetch_sei(_ctx(session))
+
+
+# ---------------------------------------------------------------------- tjma
+
+
+def test_fetch_tjma_decodes_hex_base64():
+    hex_b64 = base64.b64encode(JPEG_BYTES).hex()
+    session = FakeSession({
+        ("GET", "https://apijuris.tjma.jus.br/v1/util/gera_captcha"):
+            lambda: _response(json_data={
+                "response": {"captcha": {"tokenCaptcha": "jwt", "imagem": hex_b64}},
+            }),
+    })
+    payload = _sources.fetch_tjma(_ctx(session))
+    assert payload.content == JPEG_BYTES
+    assert payload.ext == "jpeg"
+
+
+def test_fetch_tjma_blocked_page_raises():
+    session = FakeSession({
+        ("GET", "https://apijuris.tjma.jus.br/v1/util/gera_captcha"):
+            lambda: _response(text="PJe: Acesso Negado [403]"),
+    })
+    with pytest.raises(DownloadError):
+        _sources.fetch_tjma(_ctx(session))
 
 
 # ---------------------------------------------------------------------- tjmg

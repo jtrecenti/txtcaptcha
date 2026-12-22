@@ -165,6 +165,26 @@ decrypt(cap, mask="[A-Z]", case_sensitive=True)     # uppercase only
 decrypt(cap, mask="[a-z]", case_sensitive=False)    # output lowercased
 ```
 
+## Site-specific models
+
+### TJMA (Jurisconsult)
+
+The jurisprudence search of the Tribunal de Justiça do Maranhão uses five
+lowercase hex characters that the unified model does not read (0 of 110).
+A dedicated fine-tuned checkpoint got 186 of 200 fresh captchas (93.0%)
+accepted by the live server on 2026-12-22:
+
+```python
+decrypt(cap, model="jtrecenti/txtcaptcha-crnn-tjma", mask="[0-9a-f]", length=5)
+```
+
+The labeled captchas are available with `download_dataset("tjma", "data")`
+and `download_captchas --source tjma` fetches fresh ones. The captcha JWT
+(`tokenCaptcha`) also carries the answer after the timestamp in its
+`value` claim, which is how the dataset was labeled. Data collection,
+training, live evaluation and ONNX export are in
+[`scripts/tjma/`](scripts/tjma/README.md).
+
 ## Notebooks
 
 - `docs/notebooks/train_unified_model.ipynb` — downloads every dataset, merges
