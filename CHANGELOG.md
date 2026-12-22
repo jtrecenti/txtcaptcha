@@ -12,8 +12,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `scripts/tjma/`: collection of labeled TJMA captchas, fine-tuning on a
   weighted mix of folders (GPU when available), live-server evaluation,
   regression check on the original datasets and ONNX export. A dedicated
-  TJMA checkpoint reaches 98.5% on 200 held-out captchas
-  (`mask="[0-9a-f]", length=5`).
+  TJMA checkpoint had 93.0% of 200 fresh captchas accepted by the live
+  server (`mask="[0-9a-f]", length=5`).
 - `scripts/deploy_to_hf.py --card` to publish a checkpoint with another
   model card.
 

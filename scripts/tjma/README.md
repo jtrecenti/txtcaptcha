@@ -70,6 +70,22 @@ python scripts/tjma/oracle.py eval --model notebooks/txtcaptcha_tjma.pt \
     --n 200 --sleep 5 --out notebooks/data/tjma_eval
 ```
 
+## Resultado
+
+| Modelo | Desenvolvimento (200, offline) | Servidor (200 captchas novos) |
+|---|---|---|
+| `jtrecenti/txtcaptcha-crnn` v0.1.0 (`mask`, `length=5`) | 0% (0 de 110) | 0 de 9 (teste anterior) |
+| `txtcaptcha_tjma.pt` | 98,5% | **93,0% (186 de 200)** |
+
+A medição no servidor foi em 22/12/2026, das 17:54 às 18:29, com 400
+pedidos espaçados em 5 s e nenhum bloqueio. As mesmas 200 imagens, lidas
+offline com a resposta do JWT, dão os mesmos 93,0%, e os outros candidatos
+treinados ficam entre 91% e 93,5% nelas: a amostra nova é mais difícil que
+o conjunto de desenvolvimento. Os erros são trocas de um caractere
+(`0`/`6`/`8`, `a`/`d`, `e`/`6`). Como o servidor recusa a resposta errada
+sem custo além de um novo captcha, vale tentar de novo (com 93% por
+tentativa, duas falhas seguidas acontecem em cerca de 0,5% dos casos).
+
 ## Por que um modelo separado
 
 Misturar o TJMA com o corpus original (para manter um modelo só) chegou a

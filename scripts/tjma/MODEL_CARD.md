@@ -49,8 +49,11 @@ the full recipe: `scripts/tjma/` in
 ## Accuracy
 
 - Development set (200 held-out captchas): 98.5% exact match.
-- Live server, fresh captchas (each prediction sent to the server, which
-  accepts or rejects it): ACCURACY_LIVE.
+- Live server, 200 fresh captchas on 2026-12-22 (17:54 to 18:29 BRT), each
+  prediction sent to the server, which accepts or rejects it: **93.0%**
+  (186/200). This is the number to expect; the development set turned out
+  easier than fresh captchas (other candidates also dropped 3 to 5 points).
+  The server rejects a wrong answer, so retry with a new captcha.
 
 ## Limitations
 
