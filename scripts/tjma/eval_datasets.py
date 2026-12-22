@@ -49,6 +49,8 @@ def main(argv=None) -> int:
     models = {c.stem: load_model(c, map_location="cpu") for c in args.checkpoints}
     print("dataset".ljust(10) + "".join(k[:22].rjust(24) for k in models))
     for name in available_datasets():
+        if name == "tjma" or not (args.data_root / name).is_dir():
+            continue  # tjma needs mask/length: use --tjma
         files, golds = sample(args.data_root / name, args.n)
         row = name.ljust(10)
         for m in models.values():

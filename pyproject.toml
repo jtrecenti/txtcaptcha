@@ -1,6 +1,6 @@
 [project]
 name = "txtcaptcha"
-version = "0.1.0.9000"
+version = "0.2.0"
 description = "Read, annotate, train and decrypt text captchas with a CRNN+CTC model."
 readme = "README.md"
 requires-python = ">=3.10"

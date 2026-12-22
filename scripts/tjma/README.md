@@ -34,10 +34,11 @@ decrypt("captcha.jpg", model="jtrecenti/txtcaptcha-crnn-tjma",
         mask="[0-9a-f]", length=5)
 ```
 
-O repositório `jtrecenti/txtcaptcha-crnn-tjma` no Hugging Face Hub ainda
-depende de publicação; antes disso, use o checkpoint local com
-`load_model("txtcaptcha_tjma.pt")` e passe o modelo em `model=`.
-`mask="[0-9a-f]"` e `length=5` são necessários: o modelo mantém o
+Os pesos estão em
+[`jtrecenti/txtcaptcha-crnn-tjma`](https://huggingface.co/jtrecenti/txtcaptcha-crnn-tjma)
+(tag `v0.2.0`) e as imagens rotuladas em `download_dataset("tjma", "data")`,
+com as subpastas `train/` (1.946), `dev/` (200) e `test/` (as 200 da
+medição no servidor). `mask="[0-9a-f]"` e `length=5` são necessários: o modelo mantém o
 vocabulário completo `0-9a-zA-Z` do modelo unificado.
 
 ## Scripts

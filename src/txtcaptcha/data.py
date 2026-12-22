@@ -9,7 +9,7 @@ PathLike = Union[str, Path]
 
 DATASET_NAMES: List[str] = [
     "cadesp", "esaj", "jucesp", "rfb", "sei",
-    "tjmg", "tjpe", "tjrs", "trf5", "trt",
+    "tjma", "tjmg", "tjpe", "tjrs", "trf5", "trt",
 ]
 
 DATASET_REPO_BASE = "https://github.com/decryptr/captcha/releases/download/data"

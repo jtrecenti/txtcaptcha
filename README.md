@@ -178,7 +178,10 @@ accepted by the live server on 2026-12-22:
 decrypt(cap, model="jtrecenti/txtcaptcha-crnn-tjma", mask="[0-9a-f]", length=5)
 ```
 
-`download_captchas --source tjma` fetches fresh ones. Data collection,
+The labeled captchas are available with `download_dataset("tjma", "data")`
+and `download_captchas --source tjma` fetches fresh ones. The captcha JWT
+(`tokenCaptcha`) also carries the answer after the timestamp in its
+`value` claim, which is how the dataset was labeled. Data collection,
 training, live evaluation and ONNX export are in
 [`scripts/tjma/`](scripts/tjma/README.md).
 

@@ -59,4 +59,4 @@ __all__ = [
     "DEFAULT_REPO_ID",
 ]
 
-__version__ = "0.1.0.9000"
+__version__ = "0.2.0"
