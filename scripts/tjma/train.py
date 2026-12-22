@@ -1,19 +1,24 @@
 """Fine-tune a txtcaptcha CRNN on a weighted mix of labeled folders.
 
-Each ``--data DIR:WEIGHT`` adds a folder of ``<id>_<label>.<ext>`` files; a
-batch draws images from the folders in proportion to their weights, so a few
-hundred real TJMA captchas can be mixed with synthetic ones and with the
-original corpus (to keep the other sites working).
+Each ``--data DIR:WEIGHT`` adds a folder of ``<id>_<label>.<ext>`` files
+(``--aug-data`` does the same with random affine jitter on every image); a
+batch draws images from the folders in proportion to their weights, so a
+couple of thousand TJMA captchas can be mixed with the original corpus (to
+keep the other sites working). Augment only folders whose text has a margin
+around it: in the original corpus several sites (tjmg, esaj) draw text up to
+the image border, and jitter there teaches the model to drop or invent the
+last character. Uses CUDA when available; on a single RTX
+3080 the 10k-step run below takes about 8 minutes.
 
 Usage
 -----
 
     python scripts/tjma/train.py \\
         --init notebooks/txtcaptcha_unified.pt \\
-        --data notebooks/data/tjma_synth:1 \\
-        --data notebooks/data/tjma:2 \\
-        --data notebooks/data_merged:1 \\
-        --steps 2000 --out notebooks/txtcaptcha_tjma.pt
+        --aug-data notebooks/data/tjma:1 \\
+        --data notebooks/data_merged:0.4 \\
+        --steps 10000 --lr 5e-4 --num-workers 8 \\
+        --out notebooks/txtcaptcha_tjma.pt
 """
 from __future__ import annotations
 
@@ -58,7 +63,8 @@ def parse_data(spec: str):
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Fine-tune a CRNN on a weighted mix of folders")
     p.add_argument("--init", type=Path, default=None, help="checkpoint to start from")
-    p.add_argument("--data", action="append", required=True, help="DIR[:WEIGHT]")
+    p.add_argument("--data", action="append", default=[], help="DIR[:WEIGHT]")
+    p.add_argument("--aug-data", action="append", default=[], help="DIR[:WEIGHT], with jitter")
     p.add_argument("--steps", type=int, default=2000)
     p.add_argument("--batch-size", type=int, default=64)
     p.add_argument("--lr", type=float, default=3e-4)
@@ -66,10 +72,11 @@ def main(argv=None) -> int:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--log-every", type=int, default=50)
-    p.add_argument("--augment", action="store_true", help="random affine jitter on every image")
     p.add_argument("--num-workers", type=int, default=0)
     p.add_argument("--device", default=None, help="cpu or cuda (default: cuda if available)")
     args = p.parse_args(argv)
+    if not args.data and not args.aug_data:
+        p.error("give at least one --data or --aug-data")
 
     torch.manual_seed(args.seed)
     device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -78,12 +85,13 @@ def main(argv=None) -> int:
     vocab = model.vocab
 
     datasets, weights = [], []
-    for spec in args.data:
+    specs = [(s, False) for s in args.data] + [(s, True) for s in args.aug_data]
+    for spec, aug in specs:
         path, w = parse_data(spec)
         ds = CaptchaDataset(path, vocab=vocab)
-        datasets.append(Augmented(ds) if args.augment else ds)
+        datasets.append(Augmented(ds) if aug else ds)
         weights += [w / len(ds)] * len(ds)
-        print(f"{path}: {len(ds)} images, weight {w}")
+        print(f"{path}: {len(ds)} images, weight {w}, augment={aug}")
     full = ConcatDataset(datasets)
     sampler = WeightedRandomSampler(
         weights, num_samples=args.steps * args.batch_size, replacement=True,
