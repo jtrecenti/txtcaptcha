@@ -41,9 +41,10 @@ from txtcaptcha.model import CRNN  # noqa: E402
 class Augmented(Dataset):
     """Small random affine jitter (white fill) on top of a labeled dataset."""
 
-    def __init__(self, base: Dataset):
+    def __init__(self, base: Dataset, tx: float = 0.04, scale: float = 0.1):
         self.base = base
-        self.tf = T.RandomAffine(degrees=4, translate=(0.04, 0.1), scale=(0.9, 1.1), shear=5, fill=1.0)
+        self.tf = T.RandomAffine(degrees=4, translate=(tx, 0.1), scale=(1 - scale, 1 + scale),
+                                 shear=5, fill=1.0)
 
     def __len__(self) -> int:
         return len(self.base)
@@ -72,6 +73,8 @@ def main(argv=None) -> int:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--log-every", type=int, default=50)
+    p.add_argument("--aug-tx", type=float, default=0.04, help="max horizontal shift (fraction)")
+    p.add_argument("--aug-scale", type=float, default=0.1, help="max scale change (fraction)")
     p.add_argument("--num-workers", type=int, default=0)
     p.add_argument("--device", default=None, help="cpu or cuda (default: cuda if available)")
     args = p.parse_args(argv)
@@ -89,7 +92,7 @@ def main(argv=None) -> int:
     for spec, aug in specs:
         path, w = parse_data(spec)
         ds = CaptchaDataset(path, vocab=vocab)
-        datasets.append(Augmented(ds) if aug else ds)
+        datasets.append(Augmented(ds, args.aug_tx, args.aug_scale) if aug else ds)
         weights += [w / len(ds)] * len(ds)
         print(f"{path}: {len(ds)} images, weight {w}, augment={aug}")
     full = ConcatDataset(datasets)
