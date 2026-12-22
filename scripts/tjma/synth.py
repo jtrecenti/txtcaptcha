@@ -1,4 +1,4 @@
-﻿"""Synthetic TJMA-like captchas for pretraining.
+"""Synthetic TJMA-like captchas for pretraining.
 
 The TJMA Jurisconsult captcha (``apijuris.tjma.jus.br/v1/util/gera_captcha``)
 is a 150x44 JPEG made with PHP GD: five lowercase hexadecimal characters in a

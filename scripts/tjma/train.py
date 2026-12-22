@@ -68,10 +68,13 @@ def main(argv=None) -> int:
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--augment", action="store_true", help="random affine jitter on every image")
     p.add_argument("--num-workers", type=int, default=0)
+    p.add_argument("--device", default=None, help="cpu or cuda (default: cuda if available)")
     args = p.parse_args(argv)
 
     torch.manual_seed(args.seed)
-    model = load_model(args.init) if args.init else CRNN()
+    device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    model = load_model(args.init, map_location="cpu") if args.init else CRNN()
+    model = model.to(device)
     vocab = model.vocab
 
     datasets, weights = [], []
@@ -95,9 +98,10 @@ def main(argv=None) -> int:
     loss_fn = torch.nn.CTCLoss(blank=BLANK_INDEX, zero_infinity=True)
     t0, running = time.time(), 0.0
     for step, (images, targets, lengths) in enumerate(loader, 1):
+        images, targets, lengths = images.to(device), targets.to(device), lengths.to(device)
         log_probs = model(images).log_softmax(-1)
         T, B = log_probs.shape[:2]
-        loss = loss_fn(log_probs, targets, torch.full((B,), T, dtype=torch.long), lengths)
+        loss = loss_fn(log_probs, targets, torch.full((B,), T, dtype=torch.long, device=device), lengths)
         opt.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
@@ -109,7 +113,7 @@ def main(argv=None) -> int:
                   f"({time.time() - t0:.0f}s)", flush=True)
             running = 0.0
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    save_model(model, args.out)
+    save_model(model.cpu(), args.out)
     print(f"saved {args.out}")
     return 0
 
