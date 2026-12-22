@@ -90,7 +90,7 @@ def jwt_answer(token: str) -> Optional[str]:
         claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
         value = json.loads(base64.b64decode(claims["value"]))
         answer = str(value).rsplit(".", 1)[1]
-    except Exception:  # noqa: BLE001 — any parse failure means "unknown"
+    except Exception:  # noqa: BLE001 (any parse failure means "unknown")
         return None
     return answer if _ANSWER_RE.match(answer) else None
 
