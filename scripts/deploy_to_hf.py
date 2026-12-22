@@ -138,6 +138,12 @@ def main(argv=None) -> int:
     )
     parser.add_argument("--repo-id", default=DEFAULT_REPO_ID)
     parser.add_argument("--tag", default=None, help="Optional git tag to create")
+    parser.add_argument(
+        "--card",
+        type=Path,
+        default=None,
+        help="Model card file (default: the unified model card below)",
+    )
     parser.add_argument("--private", action="store_true")
     parser.add_argument(
         "--commit-message",
@@ -154,7 +160,8 @@ def main(argv=None) -> int:
     print(f"loading {args.checkpoint}")
     model = load_model(args.checkpoint)
 
-    card = MODEL_CARD.format(repo_id=args.repo_id)
+    template = args.card.read_text(encoding="utf-8") if args.card else MODEL_CARD
+    card = template.replace("{repo_id}", args.repo_id)
     print(f"pushing to https://huggingface.co/{args.repo_id}")
     url = push_to_hub(
         model,
