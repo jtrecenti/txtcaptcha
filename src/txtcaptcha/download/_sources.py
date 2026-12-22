@@ -160,6 +160,38 @@ def fetch_sei(ctx: FetchContext) -> CaptchaPayload:
     return CaptchaPayload(content=img.content, ext="png")
 
 
+# ----------------------------------------------------------------------- tjma
+
+_TJMA_URL = "https://apijuris.tjma.jus.br/v1/util/gera_captcha"
+_TJMA_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+    ),
+    "Origin": "https://jurisconsult.tjma.jus.br",
+    "Referer": "https://jurisconsult.tjma.jus.br/",
+}
+
+
+@register("tjma")
+def fetch_tjma(ctx: FetchContext) -> CaptchaPayload:
+    # Jurisconsult (jurisprudence search) text captcha. The JSON field
+    # ``imagem`` is the *hex encoding* of a base64 string, which in turn
+    # decodes to a JPEG drawn by PHP GD (5 lowercase hex chars).
+    r = ctx.get(_TJMA_URL, headers=_TJMA_HEADERS)
+    _ensure_ok(r, "tjma captcha")
+    try:
+        data = r.json()
+        hex_b64 = data["response"]["captcha"]["imagem"]
+    except (ValueError, KeyError, TypeError):
+        raise DownloadError("tjma: unexpected response (blocked?)") from None
+    try:
+        b64 = bytes.fromhex(hex_b64).decode("ascii")
+    except ValueError:
+        raise DownloadError("tjma: 'imagem' is not hex") from None
+    return CaptchaPayload(content=_decode_b64(b64), ext="jpeg")
+
+
 # ----------------------------------------------------------------------- tjmg
 
 _TJMG_URL = "http://www4.tjmg.jus.br/juridico/sf/captcha.svl"
